@@ -82,7 +82,7 @@
     /**
      * Applies the selected preset to Squad Builder, then clicks Build.
      * @param {object} controller - UTSquadBuilderViewController instance
-     * @param {object} preset - entry from fc26SbcPresets.presets[challengeName][]
+     * @param {object} preset - entry from eafcSbcPresets.presets[challengeName][]
      */
     function applyPreset(controller, preset) {
         var viewModel = controller.viewModel;
@@ -163,13 +163,13 @@
             if (sortDropDown && sortDropDown.setIndexById) sortDropDown.setIndexById(SearchSortID.RATING_ASC);
         }
 
-        var qualityLevel = fc26SbcPresets.getEnumValueFromMap(preset.quality, fc26SbcPresets.QUALITY_TO_SEARCH_LEVEL_MAP);
+        var qualityLevel = eafcSbcPresets.getEnumValueFromMap(preset.quality, eafcSbcPresets.QUALITY_TO_SEARCH_LEVEL_MAP);
         if (qualityLevel !== null) {
             viewModel.defaultSearchCriteria.level = qualityLevel;
             viewModel.searchCriteria.level = qualityLevel;
         }
 
-        var searchFeature = fc26SbcPresets.getEnumValueFromMap(preset.storage, fc26SbcPresets.STORAGE_TO_SEARCH_FEATURE_MAP);
+        var searchFeature = eafcSbcPresets.getEnumValueFromMap(preset.storage, eafcSbcPresets.STORAGE_TO_SEARCH_FEATURE_MAP);
         if (searchFeature !== null) {
             viewModel.searchFeature = searchFeature;
             searchFeatureChanged = true;
@@ -195,16 +195,16 @@
             }
         }
 
-        controller._fc26PresetApplied = true;
+        controller._eafcPresetApplied = true;
 
     }
 
-    fc26SbcPresets.hookPrototype('UTSquadBuilderViewController', 'updateCriteriaFromChallenge',
+    eafcSbcPresets.hookPrototype('UTSquadBuilderViewController', 'updateCriteriaFromChallenge',
         function (challenge) {
             // Read from controller instance — pendingPresetRequest global is already null by now (cleared in init).
-            var request = this._fc26PendingRequest;
+            var request = this._eafcPendingRequest;
             var preset = request
-                ? fc26SbcPresets.findPresetForChallenge(request.challengeName, request.presetName)
+                ? eafcSbcPresets.findPresetForChallenge(request.challengeName, request.presetName)
                 : null;
             var excludeKeys = preset && Array.isArray(preset.excludeEligibilityKeys)
                 ? preset.excludeEligibilityKeys
@@ -215,7 +215,7 @@
             }
 
             var allRequirements = challenge.eligibilityRequirements;
-            challenge._fc26OrigRequirements = allRequirements;
+            challenge._eafcOrigRequirements = allRequirements;
             challenge.eligibilityRequirements = allRequirements.filter(function (req) {
                 var key = req.getFirstKey();
                 for (var i = 0; i < excludeKeys.length; i++) {
@@ -226,26 +226,26 @@
         },
         function () {
             var challenge = this.challenge;
-            if (challenge && challenge._fc26OrigRequirements) {
-                challenge.eligibilityRequirements = challenge._fc26OrigRequirements;
-                delete challenge._fc26OrigRequirements;
+            if (challenge && challenge._eafcOrigRequirements) {
+                challenge.eligibilityRequirements = challenge._eafcOrigRequirements;
+                delete challenge._eafcOrigRequirements;
             }
         }
     );
 
-    fc26SbcPresets.hookPrototype('UTSquadBuilderViewController', 'init', function () {
-        this._fc26PresetApplied = false;
+    eafcSbcPresets.hookPrototype('UTSquadBuilderViewController', 'init', function () {
+        this._eafcPresetApplied = false;
 
         // Copy pending request onto controller before original init runs,
         // because updateCriteriaFromChallenge is called inside init.
-        this._fc26PendingRequest = fc26SbcPresets.pendingPresetRequest || null;
-        fc26SbcPresets.pendingPresetRequest = null;
+        this._eafcPendingRequest = eafcSbcPresets.pendingPresetRequest || null;
+        eafcSbcPresets.pendingPresetRequest = null;
     }, function () {
 
         // Use the request's challengeName directly — captured at click time in the challenge detail view.
-        var request = this._fc26PendingRequest;
+        var request = this._eafcPendingRequest;
         var preset = request
-            ? fc26SbcPresets.findPresetForChallenge(request.challengeName, request.presetName)
+            ? eafcSbcPresets.findPresetForChallenge(request.challengeName, request.presetName)
             : null;
 
         if (preset) {
@@ -253,18 +253,18 @@
         }
     });
 
-    fc26SbcPresets.hookPrototype('UTSquadBuilderViewController', 'viewDidAppear', null, function () {
-        if (!this._fc26PresetApplied) {
+    eafcSbcPresets.hookPrototype('UTSquadBuilderViewController', 'viewDidAppear', null, function () {
+        if (!this._eafcPresetApplied) {
             return;
         }
 
-        this._fc26PresetApplied = false;
+        this._eafcPresetApplied = false;
 
         // viewDidAppear fires while the builder push is still being committed.
         // Building synchronously here pops the builder off an unsettled navigation
         // stack and corrupts rendering, so defer until the push has settled.
         var controller = this;
-        fc26SbcPresets.runWhenSettled(function () {
+        eafcSbcPresets.runWhenSettled(function () {
             clickBuildNow(controller);
         });
     });

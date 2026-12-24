@@ -1,6 +1,6 @@
-/* FC26 SBC Presets split button styles */
+/* EAFC SBC Presets split button styles */
 
-.fc26-sbc-split-button {
+.eafc-sbc-split-button {
     display: block;
     position: relative;
     width: calc(100% - 16px);
@@ -8,11 +8,11 @@
     box-sizing: border-box;
 }
 
-.fc26-sbc-split-button > button:not(.fc26-sbc-split-toggle) {
+.eafc-sbc-split-button > button:not(.eafc-sbc-split-toggle) {
     width: 100%;
 }
 
-.fc26-sbc-split-toggle {
+.eafc-sbc-split-toggle {
     position: absolute;
     top: 0;
     right: 0;
@@ -37,7 +37,7 @@
     white-space: nowrap;
 }
 
-.fc26-sbc-split-menu {
+.eafc-sbc-split-menu {
     position: absolute;
     top: 100%;
     right: 0;
@@ -52,7 +52,7 @@
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
-.fc26-sbc-split-menu-item {
+.eafc-sbc-split-menu-item {
     display: block;
     width: 100%;
     text-align: left;
@@ -67,18 +67,18 @@
     line-height: 1.2;
 }
 
-.fc26-sbc-split-menu-item:hover,
-.fc26-sbc-split-menu-item:focus-visible {
+.eafc-sbc-split-menu-item:hover,
+.eafc-sbc-split-menu-item:focus-visible {
     background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
     outline: none;
 }
 
-.fc26-sbc-split-menu-item:active {
+.eafc-sbc-split-menu-item:active {
     background: rgba(255, 255, 255, 0.18);
 }
 
-.fc26-sbc-split-menu-item[disabled] {
+.eafc-sbc-split-menu-item[disabled] {
     cursor: default;
     background: transparent;
     color: #a6a6a1;

@@ -1,37 +1,40 @@
-# FC26 SBC Presets — GitHub Copilot Instructions
+# EAFC SBC Presets — GitHub Copilot Instructions
 
 ## Project purpose
 
-Tampermonkey userscript that injects preset buttons into the EA FC 26 Ultimate Team web app (`https://www.ea.com/*/ea-sports-fc/ultimate-team/web-app*`) to quickly configure the Squad Builder with saved filter combinations.
+Tampermonkey userscript that injects preset buttons into the EA Sports FC Ultimate Team web app (`https://www.ea.com/*/ea-sports-fc/ultimate-team/web-app*`) to quickly configure the Squad Builder for squad-based SBCs. It does not support Streamlined SBCs.
 
 ## File structure
 
 | File | Role |
 |---|---|
-| `fc26-sbc-presets.user.js` | **Production** entry point. `@resource` URLs point to `raw.githubusercontent.com`. Installed from GitHub. |
-| `fc26-sbc-presets.development.user.js` | **Local dev** entry point. `@resource` URLs are `file:///C:/Source/Github/FC26-FUT-SBC/...`. Always carries `@version` one ahead of the production script so Tampermonkey treats it as newer and doesn't auto-replace it with the online version. |
-| `fc26-sbc-presets.core.js` | Defines `fc26.hookPrototype()`. Must be injected first. |
-| `fc26-sbc-presets.data.js` | `fc26.presets[]` array — all preset definitions. |
-| `fc26-sbc-presets.challenge-view.js` | Hooks `UTSBCSquadDetailPanelView` — injects preset buttons into the SBC challenge panel. |
-| `fc26-sbc-presets.squad-builder-view.js` | Hooks `UTSquadBuilderView` — injects a preset dropdown + applies it to the Squad Builder filters. |
-| `inject-some.js` | Third-party helper (copied from [BartJolling/inject-some](https://github.com/BartJolling/inject-some)). Provides `injectsome.content.script()`. |
+| `eafc-sbc-presets.user.js` | **Production** entry point. `@resource` URLs point to `raw.githubusercontent.com`. Installed from GitHub. |
+| `eafc-sbc-presets.development.user.js` | Optional, gitignored local development entry point. |
+| `core.js` | Defines `eafcSbcPresets.hookPrototype()`. Must be injected first. |
+| `presets.js` | Defines `eafcSbcPresets.presets` — all preset definitions. |
+| `squad-builder-viewcontroller.js` | Hooks `UTSquadBuilderViewController` to apply presets and build. |
+| `challenge-details-view.js` | Hooks `UTSBCSquadDetailPanelView` to add the preset split button. |
+| `challenges-viewcontroller.js` | Tracks the selected challenge. |
+| `eafc-sbc-presets.css` | Styles the preset split button. |
+| `inject-some.js` | Third-party helper loaded via `@require` from [BartJolling/inject-some](https://github.com/BartJolling/inject-some). |
 
 ## Why two-stage injection is needed
 
 Tampermonkey runs in an **isolated sandbox** — it cannot access the EA web app's own JavaScript globals (`window.UTSBCSquadDetailPanelView`, `window.services`, etc.). Each module file is injected as a real `<script>` tag via `injectsome.content.script()`, placing it in the **main world** alongside EA's code.
 
 Load order in the user script:
-1. `fc26core` → `fc26.hookPrototype()` available
-2. `fc26data` → `fc26.presets[]` available
-3. `fc26challengeview` → hooks `UTSBCSquadDetailPanelView`
-4. `fc26squadbuilder` → hooks `UTSquadBuilderView`
+1. `presets-core` → `eafcSbcPresets.hookPrototype()` available
+2. `presets-data` → `eafcSbcPresets.presets` available
+3. `presets-squad-builder` → hooks `UTSquadBuilderViewController`
+4. `presets-challenge-details` → hooks `UTSBCSquadDetailPanelView`
+5. `presets-challenges` → hooks challenge selection controllers
 
-## fc26.hookPrototype(className, methodName, afterFn)
+## eafcSbcPresets.hookPrototype(className, methodName, beforeFn, afterFn)
 
 Polls every 100 ms until `window[className]` exists (EA loads classes lazily after app boot), then wraps `prototype[methodName]`. After the original runs, `afterFn` is called with `this` bound to the view instance.
 
 ```js
-fc26.hookPrototype('UTSomeView', '_generate', function () {
+eafcSbcPresets.hookPrototype('UTSomeView', '_generate', null, function () {
     var root = this.getRootElement ? this.getRootElement() : this.__root;
     // manipulate DOM here — root is the view's root element
 });
@@ -112,7 +115,7 @@ The ~300 ms is **not arbitrary** — it is EA's transition window. You cannot sa
 - `gClickShield.isInteractionShieldShowing()` returns `true` while the transition blocks input, `false` once settled.
 - `EAClickShieldView` is defined in `webapp/js/compiled_4.js` ~13537: holds `shieldCounter {FULL, LOADING, INTERACTION}`, exposes `isInteractionShieldShowing()` / `isShowing()`, and fires `EAClickShieldView.Event.DISMISSED` when all counters reach 0.
 
-**Implemented pattern** — `fc26SbcPresets.runWhenSettled` in `core.js`: poll `gClickShield.isInteractionShieldShowing()` (~30 ms interval), fire the callback when it returns `false`, with a max-wait cap and a fixed-delay fallback if the shield API is absent. This tracks EA's real timing and self-corrects if EA changes the duration.
+**Implemented pattern** — `eafcSbcPresets.runWhenSettled` in `core.js`: poll `gClickShield.isInteractionShieldShowing()` (~30 ms interval), fire the callback when it returns `false`, with a max-wait cap and a fixed-delay fallback if the shield API is absent. This tracks EA's real timing and self-corrects if EA changes the duration.
 
 Rejected alternatives (both fire too early and corrupt rendering): double `requestAnimationFrame` (lands before the push settles) and a debounced `MutationObserver` on `body` (a DOM-quiet gap can occur inside the 300 ms shield window).
 
@@ -244,7 +247,7 @@ The Squad Builder league dropdown is populated from `repositories.TeamConfig.get
 
 ## Preset Interaction Rules
 
-Use `fc26.simulateClick()` for UI clicks in view scripts, including preset selection and the final Build button. Do not call DOM `.click()` directly unless a specific EA control needs it.
+Use `eafcSbcPresets.simulateClick()` for UI clicks in view scripts. The Squad Builder controller invokes `eBuildSelected()` to build after applying a preset.
 
 The `storage` dropdown is special: `Any` is the cleared state. If the preset needs `Any` from another value, open the storage dropdown and select the first item with a plain `.click()` on that option. For the other dropdowns, `Any` means click the control's clear row-button instead of selecting a menu item, and the UI will show the dropdown name again, such as `Quality`.
 

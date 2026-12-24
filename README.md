@@ -1,15 +1,16 @@
-# FC26 SBC Presets
+# EAFC SBC Presets
 
-A Tampermonkey userscript that adds preset management to the EA Sports FC 26 Ultimate Team Squad Builder. Save and apply squad builder configurations for SBC challenges instantly.
+A Tampermonkey userscript that applies saved presets to the EA Sports FC Ultimate Team Squad Builder for squad-based SBCs.
+
+Tested on the **FC 27 Companion web app**. This only supports SBCs that use Squad Builder; it does not support **Streamlined SBCs**, where eligible player items must meet an Item Score threshold instead of forming a full squad.
 
 https://github.com/user-attachments/assets/ebc2398f-462b-4ffd-be27-5a3314e0c4fd
 
 ## What It Does
 
-- **Save presets** for every SBC challenge with all squad builder settings (toggles, OVR ranges, filters)
+- **Define presets** for squad-based SBC challenges in `presets.js` (toggles, OVR ranges, filters)
 - **Apply presets** with one click—automatically configures toggles, dropdowns, and OVR ranges
-- **Auto-build**—optionally click the Build button automatically after applying a preset
-- Works seamlessly with EA's FC 26 FUT web app
+- **Auto-build**—automatically runs Build after applying a preset
 
 ## Requirements
 
@@ -36,30 +37,32 @@ Choose your browser and install Tampermonkey:
 
 Follow [this guide](https://www.tampermonkey.net/faq.php?locale=en&q=Q209) on the Tampermonkley website to give Tampermonkey the necessary permissions to run user scripts
 
-### Step 3: Install FC26 SBC Presets
+### Step 3: Install EAFC SBC Presets
 
 Click this link to install (requires Tampermonkey to be installed):
-[Install FC26 SBC Presets](https://raw.githubusercontent.com/BartJolling/fc26-sbc-presets/main/fc26-sbc-presets.user.js)
+[Install EAFC SBC Presets](https://raw.githubusercontent.com/BartJolling/eafc-sbc-presets/main/eafc-sbc-presets.user.js)
+
+If you installed the old version, disable or remove it to avoid running both scripts.
 
 Or manually:
 
 1. Open Tampermonkey dashboard
 2. Click **Create new script**
-3. Copy the contents of `fc26-sbc-presets.user.js` from this repo
+3. Copy the contents of `eafc-sbc-presets.user.js` from this repo
 4. Paste into the editor
 5. Save (Ctrl+S)
 
 > **Note**: When you save, Tampermonkey will automatically download the following files:
 >
 > - `inject-some.js` (dependency injection library)
-> - `fc26-sbc-presets.core.js`, `fc26-sbc-presets.data.js`, `fc26-sbc-presets.squad-builder-view.js` (this extension's modules)
+> - `core.js`, `presets.js`, `squad-builder-viewcontroller.js`, `challenge-details-view.js`, `challenges-viewcontroller.js`, and `eafc-sbc-presets.css` (this extension's resources)
 >
 > You can review the source code in this repository before installing.
 
 ### Step 4: Use It
 
-1. Go to [FC 26 Ultimate Team SBC](https://www.ea.com/ea-sports-fc/ultimate-team/web-app)
-2. Open a Squad Builder challenge
+1. Go to the [EA Sports FC Ultimate Team web app](https://www.ea.com/ea-sports-fc/ultimate-team/web-app)
+2. Open a squad-based SBC
 3. The challenge panel shows a **Use Squad Builder** split button
 4. Use the dropdown half to pick a preset, or click the main button to open Squad Builder normally
 
@@ -70,7 +73,7 @@ Or manually:
 - **OVR range support** for challenges with min/max requirements
 - **Custom toggles** for Untradeable-only, Exclude Active Squad, ignore Position, etc.
 - **Split-button challenge launch** with per-challenge preset menu
-- **Auto-click Build button** option to complete workflow
+- **Automatic Build** after selecting a preset
 
 ## Dependencies
 
@@ -82,4 +85,4 @@ MIT
 
 ## Support
 
-Found a bug or want to suggest a preset? [Open an issue](https://github.com/BartJolling/fc26-sbc-presets/issues) on GitHub.
+Found a bug or want to suggest a preset? [Open an issue](https://github.com/BartJolling/eafc-sbc-presets/issues) on GitHub.

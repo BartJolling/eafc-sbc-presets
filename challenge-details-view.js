@@ -1,15 +1,15 @@
 // Runs in the EA web app's main world.
 // Challenge view enhancement - adds a split button for the current challenge.
 
-if (!fc26SbcPresets._splitButtonDismissInstalled && typeof document !== 'undefined' && document.addEventListener) {
-    fc26SbcPresets._splitButtonDismissInstalled = true;
+if (!eafcSbcPresets._splitButtonDismissInstalled && typeof document !== 'undefined' && document.addEventListener) {
+    eafcSbcPresets._splitButtonDismissInstalled = true;
 
     /** Collapses all open preset dropdown menus in the page. */
-    fc26SbcPresets.closeSplitPresetMenus = function () {
-        var wrappers = document.querySelectorAll('[data-fc26-action="split-presets"]');
+    eafcSbcPresets.closeSplitPresetMenus = function () {
+        var wrappers = document.querySelectorAll('[data-eafc-action="split-presets"]');
         for (var i = 0; i < wrappers.length; i++) {
             var wrapper = wrappers[i];
-            var menu = wrapper.querySelector('.fc26-sbc-split-menu');
+            var menu = wrapper.querySelector('.eafc-sbc-split-menu');
             var toggle = wrapper.querySelector('button[aria-haspopup="menu"]');
             if (menu) menu.hidden = true;
             if (toggle) toggle.setAttribute('aria-expanded', 'false');
@@ -17,31 +17,31 @@ if (!fc26SbcPresets._splitButtonDismissInstalled && typeof document !== 'undefin
     };
 
     document.addEventListener('click', function (event) {
-        var insideSplitButton = event && event.target && event.target.closest ? event.target.closest('[data-fc26-action="split-presets"]') : null;
+        var insideSplitButton = event && event.target && event.target.closest ? event.target.closest('[data-eafc-action="split-presets"]') : null;
         if (!insideSplitButton) {
-            fc26SbcPresets.closeSplitPresetMenus();
+            eafcSbcPresets.closeSplitPresetMenus();
         }
     }, true);
 
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
-            fc26SbcPresets.closeSplitPresetMenus();
+            eafcSbcPresets.closeSplitPresetMenus();
         }
     }, true);
 }
 
-fc26SbcPresets.hookPrototype('UTSBCSquadDetailPanelView', '_generate', null, function () {
+eafcSbcPresets.hookPrototype('UTSBCSquadDetailPanelView', '_generate', null, function () {
     var root = this.getRootElement ? this.getRootElement() : this.__root;
     if (!root) { return; }
 
     var container = root.querySelector('.sbc-button-container');
     if (!container) { return; }
-    if (container.querySelector('[data-fc26-action="split-presets"]')) {
+    if (container.querySelector('[data-eafc-action="split-presets"]')) {
         return;
     }
 
-    var challengeName = fc26SbcPresets.selectedChallengeName || '';
-    var matchingPresets = fc26SbcPresets.getPresetsForChallenge(challengeName);
+    var challengeName = eafcSbcPresets.selectedChallengeName || '';
+    var matchingPresets = eafcSbcPresets.getPresetsForChallenge(challengeName);
 
     /**
      * Finds the "Use Squad Builder" button inside the SBC button container.
@@ -69,19 +69,19 @@ fc26SbcPresets.hookPrototype('UTSBCSquadDetailPanelView', '_generate', null, fun
         }
 
         var splitButton = document.createElement('div');
-        splitButton.className = 'fc26-sbc-split-button';
-        splitButton.setAttribute('data-fc26-action', 'split-presets');
+        splitButton.className = 'eafc-sbc-split-button';
+        splitButton.setAttribute('data-eafc-action', 'split-presets');
 
         var toggleButton = document.createElement('button');
         toggleButton.type = 'button';
-        toggleButton.className = 'fc26-sbc-split-toggle';
+        toggleButton.className = 'eafc-sbc-split-toggle';
         toggleButton.textContent = '▼';
         toggleButton.setAttribute('aria-haspopup', 'menu');
         toggleButton.setAttribute('aria-expanded', 'false');
         toggleButton.setAttribute('aria-label', 'More preset actions');
 
         var menu = document.createElement('ul');
-        menu.className = 'fc26-sbc-split-menu';
+        menu.className = 'eafc-sbc-split-menu';
         menu.setAttribute('role', 'menu');
         menu.hidden = true;
 
@@ -95,7 +95,7 @@ fc26SbcPresets.hookPrototype('UTSBCSquadDetailPanelView', '_generate', null, fun
         }
 
         function closeMenu() {
-            fc26SbcPresets.closeSplitPresetMenus();
+            eafcSbcPresets.closeSplitPresetMenus();
         }
 
         function toggleMenu() {
@@ -108,7 +108,7 @@ fc26SbcPresets.hookPrototype('UTSBCSquadDetailPanelView', '_generate', null, fun
 
             var emptyButton = document.createElement('button');
             emptyButton.type = 'button';
-            emptyButton.className = 'fc26-sbc-split-menu-item';
+            emptyButton.className = 'eafc-sbc-split-menu-item';
             emptyButton.textContent = 'No presets for this challenge';
             emptyButton.disabled = true;
 
@@ -122,16 +122,16 @@ fc26SbcPresets.hookPrototype('UTSBCSquadDetailPanelView', '_generate', null, fun
 
             var presetButton = document.createElement('button');
             presetButton.type = 'button';
-            presetButton.className = 'fc26-sbc-split-menu-item';
+            presetButton.className = 'eafc-sbc-split-menu-item';
             presetButton.textContent = preset.label;
 
             presetButton.addEventListener('click', function () {
-                fc26SbcPresets.pendingPresetRequest = {
+                eafcSbcPresets.pendingPresetRequest = {
                     challengeName: challengeName,
                     presetName: preset.label
                 };
                 closeMenu();
-                fc26SbcPresets.simulateClick(useSquadBuilderButton);
+                eafcSbcPresets.simulateClick(useSquadBuilderButton);
             });
 
             item.appendChild(presetButton);
@@ -154,25 +154,25 @@ fc26SbcPresets.hookPrototype('UTSBCSquadDetailPanelView', '_generate', null, fun
 
     var useSquadBuilderButton = findUseSquadBuilderButton();
     if (!useSquadBuilderButton) {
-        if (!root.__fc26SplitButtonObserverStarted) {
-            root.__fc26SplitButtonObserverStarted = true;
+        if (!root.__eafcSplitButtonObserverStarted) {
+            root.__eafcSplitButtonObserverStarted = true;
 
             if (typeof MutationObserver === 'function') {
-                root.__fc26SplitButtonObserver = new MutationObserver(function () {
+                root.__eafcSplitButtonObserver = new MutationObserver(function () {
                     var currentButton = findUseSquadBuilderButton();
                     if (!currentButton) {
                         return;
                     }
 
-                    if (root.__fc26SplitButtonObserver) {
-                        root.__fc26SplitButtonObserver.disconnect();
-                        root.__fc26SplitButtonObserver = null;
+                    if (root.__eafcSplitButtonObserver) {
+                        root.__eafcSplitButtonObserver.disconnect();
+                        root.__eafcSplitButtonObserver = null;
                     }
-                    root.__fc26SplitButtonObserverStarted = false;
+                    root.__eafcSplitButtonObserverStarted = false;
                     installSplitButton(currentButton);
                 });
 
-                root.__fc26SplitButtonObserver.observe(container, {
+                root.__eafcSplitButtonObserver.observe(container, {
                     childList: true,
                     subtree: true
                 });

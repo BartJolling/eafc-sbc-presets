@@ -1,7 +1,7 @@
 // Runs in the EA web app's main world.
 // Preset definitions for the Squad Builder view.
 // challengeName usage:
-// - challengeName is the key in fc26SbcPresets.presets
+// - challengeName is the key in eafcSbcPresets.presets
 // - each key must match the SBC challenge title exactly
 // - each value is the preset list for that challenge
 //
@@ -9,7 +9,7 @@
 // {
 //     label:              string,   // Display name shown in the dropdown
 //
-//     // General rule: null means leave the FC26 preset value unchanged.
+//     // General rule: null means leave the current Squad Builder value unchanged.
 //     // Toggles: true = ON, false = OFF, null = leave as-is
 //     useConcept:         null,     // Use Concept Players
 //     untradeablesOnly:   null,     // Untradeables Only
@@ -33,9 +33,9 @@
 //     maxOvr:   null,   // integer 45-99
 // }
 
-var fc26SbcPresets = fc26SbcPresets || {};
+var eafcSbcPresets = eafcSbcPresets || {};
 
-fc26SbcPresets.presets = {
+eafcSbcPresets.presets = { 
     'Daily Bronze Upgrade': [
         {
             label: 'L → H Bronze (Any)',

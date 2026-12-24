@@ -1,9 +1,9 @@
 // Runs in the EA web app's main world.
-// Core utilities shared across all FC26 FUT SBC view scripts.
+// Core utilities shared across all EAFC FUT SBC view scripts.
 
-var fc26SbcPresets = fc26SbcPresets || {};
+var eafcSbcPresets = eafcSbcPresets || {};
 
-fc26SbcPresets.QUALITY_TO_SEARCH_LEVEL_MAP = {
+eafcSbcPresets.QUALITY_TO_SEARCH_LEVEL_MAP = {
     Any: SearchLevel.ANY,
     Bronze: SearchLevel.BRONZE,
     Silver: SearchLevel.SILVER,
@@ -11,7 +11,7 @@ fc26SbcPresets.QUALITY_TO_SEARCH_LEVEL_MAP = {
     Special: SearchLevel.SPECIAL
 };
 
-fc26SbcPresets.STORAGE_TO_SEARCH_FEATURE_MAP = {
+eafcSbcPresets.STORAGE_TO_SEARCH_FEATURE_MAP = {
     Any: ItemSearchFeature.ANY,
     'My Club': ItemSearchFeature.STORAGE,
     'SBC Storage': ItemSearchFeature.STORAGE
@@ -24,11 +24,11 @@ fc26SbcPresets.STORAGE_TO_SEARCH_FEATURE_MAP = {
  * @param {string} methodName - prototype method to wrap, e.g. '_generate'
  * @param {Function} afterFn  - called after the original method with the view as `this`
  */
-fc26SbcPresets.hookPrototype = function (className, methodName, beforeFn, afterFn) {
+eafcSbcPresets.hookPrototype = function (className, methodName, beforeFn, afterFn) {
     if (!beforeFn && !afterFn) { return; }
 
-    var beforeKey = '_fc26_' + className + '_' + methodName + '_before';
-    var afterKey  = '_fc26_' + className + '_' + methodName + '_after';
+    var beforeKey = '_eafc_' + className + '_' + methodName + '_before';
+    var afterKey  = '_eafc_' + className + '_' + methodName + '_after';
 
     function checkAndHook() {
         if (!window[className] || !window[className].prototype) {
@@ -69,7 +69,7 @@ fc26SbcPresets.hookPrototype = function (className, methodName, beforeFn, afterF
  * Dispatches mousedown + mouseup + click on an element, matching EA's event handling.
  * @param {HTMLElement} el - element to click
  */
-fc26SbcPresets.simulateClick = function (el) {
+eafcSbcPresets.simulateClick = function (el) {
     if (!el) return;
     ['mousedown', 'mouseup', 'click'].forEach(function (eventType) {
         if (eventType === 'click' && typeof el.click === 'function') { return el.click(); }
@@ -83,7 +83,7 @@ fc26SbcPresets.simulateClick = function (el) {
  * @param {object} enumMap - lookup map from key to enum value
  * @returns {*|null} mapped enum value or null when no mapped value is resolved
  */
-fc26SbcPresets.getEnumValueFromMap = function (value, enumMap) {
+eafcSbcPresets.getEnumValueFromMap = function (value, enumMap) {
     var foundValue = enumMap && Object.prototype.hasOwnProperty.call(enumMap, value)
         ? enumMap[value]
         : undefined;
@@ -113,7 +113,7 @@ fc26SbcPresets.getEnumValueFromMap = function (value, enumMap) {
  * @param {number} [options.maxWaitMs=2000] - hard cap before firing regardless
  * @param {number} [options.fallbackMs=300] - delay used when the shield API is absent
  */
-fc26SbcPresets.runWhenSettled = function (callback, options) {
+eafcSbcPresets.runWhenSettled = function (callback, options) {
     var opts = options || {};
     var pollMs = typeof opts.pollMs === 'number' && opts.pollMs > 0 ? opts.pollMs : 30;
     var maxWaitMs = typeof opts.maxWaitMs === 'number' && opts.maxWaitMs >= 0 ? opts.maxWaitMs : 2000;
@@ -150,8 +150,8 @@ fc26SbcPresets.runWhenSettled = function (callback, options) {
  * @param {string} challengeName - SBC challenge name
  * @returns {object[]} challenge presets sorted by label, empty when missing
  */
-fc26SbcPresets.getPresetsForChallenge = function (challengeName) {
-    var presetsByChallenge = fc26SbcPresets.presets || {};
+eafcSbcPresets.getPresetsForChallenge = function (challengeName) {
+    var presetsByChallenge = eafcSbcPresets.presets || {};
     var list = presetsByChallenge && challengeName ? presetsByChallenge[challengeName] : null;
     var presets = Array.isArray(list) ? list.slice() : [];
 
@@ -170,8 +170,8 @@ fc26SbcPresets.getPresetsForChallenge = function (challengeName) {
  * @param {string} [presetName] - optional preset label
  * @returns {object|null} matching preset or first preset for challenge
  */
-fc26SbcPresets.findPresetForChallenge = function (challengeName, presetName) {
-    var presets = fc26SbcPresets.getPresetsForChallenge(challengeName);
+eafcSbcPresets.findPresetForChallenge = function (challengeName, presetName) {
+    var presets = eafcSbcPresets.getPresetsForChallenge(challengeName);
     var i;
 
     if (!presets.length) {

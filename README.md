@@ -35,7 +35,7 @@ Choose your browser and install Tampermonkey:
 
 ### Step 2: Give Tampermonkey Permission to Use Script
 
-Follow [this guide](https://www.tampermonkey.net/faq.php?locale=en&q=Q209) on the Tampermonkley website to give Tampermonkey the necessary permissions to run user scripts
+Follow [this guide](https://www.tampermonkey.net/faq.php?locale=en&q=Q209) on the Tampermonkey website to give Tampermonkey the necessary permissions to run user scripts
 
 ### Step 3: Install EAFC SBC Presets
 

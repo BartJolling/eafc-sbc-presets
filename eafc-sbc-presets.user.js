@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         EAFC SBC Presets
 // @namespace    https://github.com/BartJolling/eafc-sbc-presets
-// @version      0.9.2
+// @version      0.9.3
 // @description  Squad Builder presets for squad-based Ultimate Team SBCs (not Streamlined SBCs)
 // @author       BartJolling
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=ea.com
